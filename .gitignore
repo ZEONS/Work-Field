@@ -1,0 +1,11 @@
+# 에디터 및 OS 설정 파일
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+
+# 로그 파일
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

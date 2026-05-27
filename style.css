@@ -1,0 +1,1196 @@
+/* ==========================================================================
+   CSS RESET & GLOBAL STYLES
+   ========================================================================== */
+:root {
+  /* 색상 코드 시스템 (HSL 기반) */
+  --bg-primary: #070a13;
+  --bg-secondary: #0c1122;
+  --panel-bg: rgba(13, 20, 38, 0.65);
+  --panel-border: rgba(6, 182, 212, 0.12);
+  --panel-border-focus: rgba(6, 182, 212, 0.3);
+  
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* 현장 상태별 글로우 & 칼라 */
+  --color-cyan: #00d2ff;
+  --color-green: #10b981;
+  --color-yellow: #f59e0b;
+  --color-red: #ef4444;
+  
+  --glow-cyan: 0 0 10px rgba(0, 210, 255, 0.4);
+  --glow-green: 0 0 10px rgba(16, 185, 129, 0.4);
+  --glow-yellow: 0 0 10px rgba(245, 158, 11, 0.4);
+  --glow-red: 0 0 15px rgba(239, 68, 68, 0.6);
+  
+  /* 폰트 지정 */
+  --font-main: 'Inter', sans-serif;
+  --font-digital: 'Rajdhani', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body.dashboard-root {
+  background-color: var(--bg-primary);
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.08) 0, transparent 40%),
+    radial-gradient(at 100% 100%, rgba(239, 68, 68, 0.04) 0, transparent 45%);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ==========================================================================
+   ALARM OVERLAY BORDERS
+   ========================================================================== */
+.alarm-border-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  border: 0px solid transparent;
+  pointer-events: none;
+  z-index: 9999;
+  transition: all 0.3s ease;
+}
+
+.alarm-border-overlay.active-alarm {
+  animation: border-flash 1.2s infinite;
+}
+
+@keyframes border-flash {
+  0% {
+    box-shadow: inset 0 0 0px rgba(239, 68, 68, 0);
+    border: 4px solid rgba(239, 68, 68, 0.2);
+  }
+  50% {
+    box-shadow: inset 0 0 25px rgba(239, 68, 68, 0.65);
+    border: 4px solid rgba(239, 68, 68, 0.85);
+  }
+  100% {
+    box-shadow: inset 0 0 0px rgba(239, 68, 68, 0);
+    border: 4px solid rgba(239, 68, 68, 0.2);
+  }
+}
+
+/* ==========================================================================
+   CONTAINER & HEADER
+   ========================================================================== */
+.dashboard-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 16px;
+  gap: 16px;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--panel-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 12px 24px;
+  height: 72px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  flex-shrink: 0;
+}
+
+/* 로고 영역 */
+.header-logo-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon-glow {
+  background: rgba(0, 210, 255, 0.08);
+  border: 1px solid rgba(0, 210, 255, 0.2);
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--glow-cyan);
+}
+
+.logo-text h1 {
+  font-family: var(--font-digital);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  background: linear-gradient(135deg, #fff 40%, var(--color-cyan) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.logo-text .sub-title {
+  font-size: 9px;
+  color: var(--text-secondary);
+  letter-spacing: 0.8px;
+  display: block;
+}
+
+/* 기상 날씨 정보 */
+.header-weather-info {
+  display: flex;
+  gap: 24px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.03);
+  padding: 6px 16px;
+  border-radius: 8px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.weather-icon {
+  color: var(--color-cyan);
+  width: 18px;
+  height: 18px;
+}
+
+.info-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-label {
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.info-value {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* 상태 요약 */
+.header-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.summary-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.status-normal {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.2);
+  color: var(--color-green);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.05);
+}
+
+.status-warning-global {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.2);
+  color: var(--color-yellow);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.05);
+}
+
+.status-danger-global {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.25);
+  color: var(--color-red);
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.15);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.status-normal .status-dot { background-color: var(--color-green); }
+.status-warning-global .status-dot { background-color: var(--color-yellow); }
+.status-danger-global .status-dot { background-color: var(--color-red); }
+
+.animate-ping-status {
+  animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ping {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.active-alarms-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: var(--color-red);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.active-alarms-badge strong {
+  font-family: var(--font-digital);
+  font-size: 13px;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.realtime-clock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-digital);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.04);
+  padding: 6px 12px;
+  border-radius: 6px;
+  min-width: 140px;
+  justify-content: center;
+}
+
+.clock-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* 시뮬레이션 제어기 */
+.demo-controls-panel {
+  display: flex;
+  gap: 8px;
+}
+
+.control-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.control-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  border-color: rgba(255,255,255,0.15);
+}
+
+.control-btn i {
+  width: 14px;
+  height: 14px;
+}
+
+.control-btn.accent {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: var(--color-red);
+  font-weight: 600;
+}
+
+.control-btn.accent:hover {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: rgba(239, 68, 68, 0.5);
+  box-shadow: var(--glow-red);
+}
+
+/* ==========================================================================
+   PANELS & LAYOUTS
+   ========================================================================== */
+.dashboard-body {
+  display: grid;
+  grid-template-columns: 330px 1fr 350px;
+  gap: 16px;
+  flex-grow: 1;
+  min-height: 0; /* 중요: 내부 스크롤 활성화를 위해 필요 */
+}
+
+/* 공통 패널 글래스 스타일 */
+.panel-glass {
+  background: var(--panel-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: border 0.3s ease;
+}
+
+.panel-glass:hover {
+  border-color: var(--panel-border-focus);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.01);
+  flex-shrink: 0;
+}
+
+.title-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-with-icon i {
+  width: 16px;
+  height: 16px;
+}
+
+.panel-header h2 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   LEFT PANEL: SENSOR LIST
+   ========================================================================== */
+.tab-filters {
+  display: flex;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 2px;
+  border-radius: 6px;
+}
+
+.filter-tab {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-tab:hover {
+  color: var(--text-primary);
+}
+
+.filter-tab.active {
+  background: rgba(6, 182, 212, 0.15);
+  color: var(--color-cyan);
+  box-shadow: inset 0 0 5px rgba(6, 182, 212, 0.1);
+}
+
+.sensor-list-container {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 센서 개별 카드 */
+.sensor-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sensor-card:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(6, 182, 212, 0.2);
+  transform: translateX(2px);
+}
+
+.sensor-card.selected {
+  background: rgba(6, 182, 212, 0.06);
+  border-color: rgba(0, 210, 255, 0.35);
+  box-shadow: inset 0 0 10px rgba(0, 210, 255, 0.05);
+}
+
+.sensor-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sensor-id-type {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sensor-badge {
+  font-family: var(--font-digital);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.type-indicator {
+  font-size: 8px;
+  font-weight: 700;
+  padding: 2px 4px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
+.type-noise {
+  background: rgba(0, 210, 255, 0.08);
+  border: 1px solid rgba(0, 210, 255, 0.15);
+  color: var(--color-cyan);
+}
+
+.type-vibration {
+  background: rgba(167, 139, 250, 0.08);
+  border: 1px solid rgba(167, 139, 250, 0.15);
+  color: #a78bfa;
+}
+
+.sensor-loc {
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.sensor-reading {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.reading-val {
+  font-family: var(--font-digital);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.reading-unit {
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+/* 게이지 바 */
+.sensor-gauge-wrap {
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.sensor-gauge-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 3px;
+  transition: width 0.4s cubic-bezier(0.1, 0.8, 0.3, 1), background-color 0.3s;
+}
+
+/* 상태별 스타일 가이드 */
+.status-green { color: var(--color-green); }
+.status-yellow { color: var(--color-yellow); }
+.status-red {
+  color: var(--color-red);
+  animation: text-pulse 1s infinite;
+}
+
+.bg-green { background-color: var(--color-green); }
+.bg-yellow { background-color: var(--color-yellow); }
+.bg-red { background-color: var(--color-red); }
+
+@keyframes text-pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+/* ==========================================================================
+   CENTER PANEL: DIGITAL TWIN MAP
+   ========================================================================== */
+.map-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.map-legend {
+  display: flex;
+  gap: 12px;
+  font-size: 9px;
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.animate-pulse-legend {
+  animation: pulse-red-dot 1s infinite;
+}
+
+@keyframes pulse-red-dot {
+  0% { box-shadow: 0 0 0 0px rgba(239,68,68,0.7); }
+  100% { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+}
+
+.map-viewport {
+  flex-grow: 1;
+  position: relative;
+  background: #090c15;
+  border: 1px solid rgba(255,255,255,0.02);
+  margin: 12px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+}
+
+.map-viewport.shake-effect {
+  animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
+  40%, 60% { transform: translate3d(3px, 0, 0); }
+}
+
+#site-map-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* SVG 라벨 텍스트 스타일 */
+.map-label-bg {
+  fill: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.vertical-text {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* 센서 맵 노드 애니메이션 */
+.sensor-node {
+  transition: transform 0.2s ease;
+}
+
+.sensor-node:hover {
+  transform: scale(1.15) !important;
+}
+
+.ripple-glow {
+  fill: none;
+  stroke-width: 1.5;
+  opacity: 0.15;
+  transition: stroke 0.3s;
+}
+
+.ripple-glow.normal { stroke: var(--color-green); }
+.ripple-glow.warning { stroke: var(--color-yellow); }
+.ripple-glow.danger {
+  stroke: var(--color-red);
+  opacity: 0.35;
+}
+
+.ripple-wave {
+  fill: none;
+  stroke-width: 1;
+  opacity: 0;
+  transform-origin: center;
+}
+
+.ripple-wave.normal { stroke: var(--color-green); }
+.ripple-wave.warning { stroke: var(--color-yellow); }
+.ripple-wave.danger { stroke: var(--color-red); }
+
+.animate-ripple {
+  animation: ripple-pulse 2.2s cubic-bezier(0.1, 0.4, 0.3, 1) infinite;
+}
+
+.animate-ripple-fast {
+  animation: ripple-pulse 1.1s cubic-bezier(0.1, 0.4, 0.3, 1) infinite;
+}
+
+@keyframes ripple-pulse {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.sensor-dot {
+  stroke: rgba(255, 255, 255, 0.8);
+  stroke-width: 1.5px;
+  transition: fill 0.3s, filter 0.3s;
+}
+
+.sensor-dot.normal {
+  fill: var(--color-green);
+  filter: drop-shadow(0 0 3px var(--color-green));
+}
+.sensor-dot.warning {
+  fill: var(--color-yellow);
+  filter: drop-shadow(0 0 5px var(--color-yellow));
+}
+.sensor-dot.danger {
+  fill: var(--color-red);
+  filter: drop-shadow(0 0 8px var(--color-red));
+  animation: dot-danger-blink 0.5s infinite;
+}
+
+@keyframes dot-danger-blink {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.node-label {
+  font-family: var(--font-digital);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--text-primary);
+  text-anchor: middle;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
+}
+
+/* 센서가 클릭으로 선택되었을 때의 링 장식 */
+.sensor-node.selected-node::before {
+  /* SVG group 자체에는 css border가 적용 안되므로 노드 밑에 추가 데코레이션을 JS에서 직접 렌더링 예정 */
+}
+
+.selection-ring {
+  fill: none;
+  stroke: var(--color-cyan);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 2;
+  animation: spin 8s linear infinite;
+  transform-origin: center;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+.heavy-equipment {
+  opacity: 0.75;
+  transition: opacity 0.3s;
+}
+
+.heavy-equipment:hover {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   RIGHT PANEL: STATS & TREND CHART
+   ========================================================================== */
+.sensor-mini-badge {
+  font-family: var(--font-digital);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(0, 210, 255, 0.1);
+  border: 1px solid rgba(0, 210, 255, 0.2);
+  color: var(--color-cyan);
+}
+
+.trend-detail-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  flex-grow: 1;
+  min-height: 0;
+}
+
+/* 선택 센서 요약 카드 */
+.selected-sensor-summary-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-left h3 {
+  font-family: var(--font-digital);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.card-left p {
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+.card-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.large-val-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.large-val {
+  font-family: var(--font-digital);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.large-unit {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.status-indicator {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.status-indicator.normal {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  color: var(--color-green);
+}
+.status-indicator.warning {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  color: var(--color-yellow);
+}
+.status-indicator.danger {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: var(--color-red);
+  animation: pulse-danger-bg 1s infinite;
+}
+
+@keyframes pulse-danger-bg {
+  50% { opacity: 0.7; }
+}
+
+/* 통계 메트릭 그리드 */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stat-box {
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.stat-label {
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-family: var(--font-digital);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* 차트 캔버스 영역 */
+.chart-canvas-wrapper {
+  background: rgba(9, 12, 21, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  padding: 12px;
+  flex-grow: 1;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.chart-info-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-top: -4px;
+}
+
+.info-icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* ==========================================================================
+   BOTTOM PANEL: ALERT LOGS
+   ========================================================================== */
+.dashboard-footer {
+  height: 180px;
+  flex-shrink: 0;
+}
+
+.log-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.log-btn {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s;
+}
+
+.log-btn:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--color-red);
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.log-btn i {
+  width: 12px;
+  height: 12px;
+}
+
+.log-count {
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.log-count strong {
+  font-family: var(--font-digital);
+  font-size: 12px;
+  color: var(--color-cyan);
+}
+
+.log-table-container {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 0 16px 12px 16px;
+}
+
+.log-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.log-table th {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 8px;
+  position: sticky;
+  top: 0;
+  background: #0f1627;
+  z-index: 10;
+}
+
+.log-table td {
+  font-size: 11px;
+  padding: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+  color: var(--text-secondary);
+}
+
+.log-row-alert {
+  background: rgba(239, 68, 68, 0.03);
+  animation: row-alert-blink 2s ease-in-out infinite alternate;
+}
+
+@keyframes row-alert-blink {
+  0% { background: rgba(239, 68, 68, 0.01); }
+  100% { background: rgba(239, 68, 68, 0.05); }
+}
+
+.log-table tr:hover td {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.log-time {
+  font-family: var(--font-digital);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.log-id {
+  font-family: var(--font-digital);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.log-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.action-status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background-color: var(--color-yellow);
+}
+
+.action-status-dot.solved {
+  background-color: var(--color-green);
+}
+
+/* ==========================================================================
+   ALERT POPUPS SYSTEM
+   ========================================================================== */
+.alert-popup-container {
+  position: fixed;
+  top: 88px; /* 헤더 아래 */
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 10000;
+  pointer-events: none;
+  max-width: 320px;
+  width: 100%;
+}
+
+.alert-popup-card {
+  pointer-events: auto;
+  background: rgba(15, 10, 20, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  border-left: 4px solid var(--color-red);
+  box-shadow: 0 10px 30px rgba(239, 68, 68, 0.2), 0 0 10px rgba(0, 0, 0, 0.6);
+  border-radius: 6px;
+  padding: 12px 16px;
+  display: flex;
+  gap: 12px;
+  animation: popup-slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: all 0.3s ease;
+}
+
+@keyframes popup-slide-in {
+  0% {
+    transform: translateX(120%) scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.alert-popup-card.fade-out {
+  transform: translateX(120%) scale(0.9);
+  opacity: 0;
+}
+
+.popup-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-red);
+  animation: pulse-danger-icon 1s infinite alternate;
+}
+
+@keyframes pulse-danger-icon {
+  0% { transform: scale(0.95); opacity: 0.7; }
+  100% { transform: scale(1.15); opacity: 1; }
+}
+
+.popup-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-grow: 1;
+}
+
+.popup-content h4 {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-red);
+  letter-spacing: 0.5px;
+}
+
+.popup-content p {
+  font-size: 11px;
+  color: var(--text-primary);
+}
+
+.popup-content .popup-sub {
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.popup-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  height: max-content;
+  display: flex;
+  align-items: center;
+}
+
+.popup-close-btn:hover {
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   SCROLLBAR & TEXT UTILITIES
+   ========================================================================== */
+.scrollbar-styled::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-styled::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.01);
+  border-radius: 4px;
+}
+
+.scrollbar-styled::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.scrollbar-styled::-webkit-scrollbar-thumb:hover {
+  background: rgba(6, 182, 212, 0.25);
+}
+
+.text-cyan { color: var(--color-cyan); }
+.text-green { color: var(--color-green); }
+.text-yellow { color: var(--color-yellow); }
+.text-red { color: var(--color-red); }
+.text-blue { color: #3b82f6; }
+.text-muted { color: var(--text-muted); }
+.text-center { text-align: center; }
+
+/* SVG 펄스 애니메이션 보강 */
+.ripple-wave.animate-ripple {
+  animation: ripple-pulse 2s infinite linear;
+}
+
+.ripple-wave.animate-ripple.danger {
+  animation: ripple-pulse 1s infinite linear;
+}
+
+/* ==========================================================================
+   MEDIA QUERIES (RESPONSIVENESS)
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .dashboard-body {
+    grid-template-columns: 280px 1fr;
+    grid-template-rows: auto auto;
+  }
+  .body-right-panel {
+    grid-column: 1 / span 2;
+  }
+  body.dashboard-root {
+    overflow-y: auto;
+    height: auto;
+  }
+  .dashboard-container {
+    height: auto;
+  }
+  .dashboard-header {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 12px;
+  }
+}

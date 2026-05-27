@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartSite - 실시간 소음 및 진동 모니터링 대시보드</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Google Fonts: Rajdhani (테크니컬 숫자/제목용) & Inter (일반 텍스트용) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dashboard-root">
+  <!-- 경보 발생 시 화면 외곽 점멸을 위한 오버레이/컨테이너 클래스 조절 예정 -->
+  <div id="alarm-border" class="alarm-border-overlay"></div>
+
+  <!-- 메인 대시보드 컨테이너 -->
+  <div class="dashboard-container">
+    
+    <!-- TOP: 현장 요약 및 헤더 정보 -->
+    <header class="dashboard-header">
+      <div class="header-logo-section">
+        <div class="logo-icon-glow">
+          <i data-lucide="shield-alert" class="logo-icon text-cyan"></i>
+        </div>
+        <div class="logo-text">
+          <h1>SMARTSITE</h1>
+          <span class="sub-title">REAL-TIME NOISE & VIBRATION MONITORING SYSTEM</span>
+        </div>
+      </div>
+
+      <!-- 기상 상태 및 현장 환경 정보 -->
+      <div class="header-weather-info">
+        <div class="info-item">
+          <i data-lucide="cloud-sun" class="weather-icon"></i>
+          <div class="info-text">
+            <span class="info-label">날씨 / 온도</span>
+            <span class="info-value">맑음 / <span id="env-temp">24.8</span>°C</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <i data-lucide="wind" class="weather-icon"></i>
+          <div class="info-text">
+            <span class="info-label">풍속 / 풍향</span>
+            <span class="info-value" id="env-wind">남서풍 3.2 m/s</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <i data-lucide="activity" class="weather-icon"></i>
+          <div class="info-text">
+            <span class="info-label">대기질(PM10)</span>
+            <span class="info-value" id="env-dust">35 ㎍/㎥ (보통)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 요약 통계 및 실시간 정보 -->
+      <div class="header-summary">
+        <div class="summary-badge status-normal" id="global-status-badge">
+          <span class="status-dot animate-ping-status"></span>
+          <span id="global-status-text">현장 상태: 정상</span>
+        </div>
+        <div class="active-alarms-badge" id="alarm-count-badge">
+          <i data-lucide="alert-triangle" class="badge-icon"></i>
+          <span>경보 발생: <strong id="active-alert-count">0</strong>건</span>
+        </div>
+        <div class="realtime-clock">
+          <i data-lucide="clock" class="clock-icon"></i>
+          <span id="current-time">2026.05.27 15:12:00</span>
+        </div>
+      </div>
+
+      <!-- 데모 시뮬레이션 제어기 -->
+      <div class="demo-controls-panel">
+        <button id="btn-sound-toggle" class="control-btn" title="사운드 토글">
+          <i data-lucide="volume-2" id="sound-icon"></i>
+          <span>소리 켬</span>
+        </button>
+        <button id="btn-pause-simulation" class="control-btn" title="시뮬레이션 일시정지">
+          <i data-lucide="pause" id="play-icon"></i>
+          <span>작동중</span>
+        </button>
+        <button id="btn-trigger-peak" class="control-btn accent" title="강제 피크 알림 유도">
+          <i data-lucide="flame"></i>
+          <span>피크 유도</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MIDDLE: 3단 분할 레이아웃 -->
+    <main class="dashboard-body">
+      
+      <!-- LEFT: 실시간 수치 리스트 -->
+      <section class="body-left-panel panel-glass">
+        <div class="panel-header">
+          <div class="title-with-icon">
+            <i data-lucide="list" class="text-cyan"></i>
+            <h2>실시간 센서 상태 리스트</h2>
+          </div>
+          <!-- 센서 타입 필터 -->
+          <div class="tab-filters">
+            <button class="filter-tab active" data-filter="all">전체</button>
+            <button class="filter-tab" data-filter="noise">소음</button>
+            <button class="filter-tab" data-filter="vibration">진동</button>
+          </div>
+        </div>
+
+        <div class="sensor-list-container scrollbar-styled" id="sensor-list-wrapper">
+          <!-- 센서 카드 8개가 JS에 의해 렌더링됩니다 -->
+        </div>
+      </section>
+
+      <!-- CENTER: 실시간 디지털 트윈 맵 -->
+      <section class="body-center-panel panel-glass map-panel">
+        <div class="panel-header">
+          <div class="title-with-icon">
+            <i data-lucide="map" class="text-cyan"></i>
+            <h2>디지털 트윈 모니터링 맵</h2>
+          </div>
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-dot bg-green"></span>정상 (Noise &le; 65dB / Vib &le; 0.3cm/s)</span>
+            <span class="legend-item"><span class="legend-dot bg-yellow"></span>경고</span>
+            <span class="legend-item"><span class="legend-dot bg-red animate-pulse-legend"></span>위험</span>
+          </div>
+        </div>
+
+        <div class="map-viewport" id="map-viewport-container">
+          <!-- SVG 기반 디지털 트윈 현장 지도 -->
+          <svg id="site-map-svg" viewBox="0 0 800 500" width="100%" height="100%">
+            <!-- 정의부 (패턴 및 그라데이션) -->
+            <defs>
+              <!-- 격자 배경 패턴 -->
+              <pattern id="grid-pattern" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(6, 182, 212, 0.04)" stroke-width="1"/>
+              </pattern>
+              <!-- 굴착구역 해치 패턴 -->
+              <pattern id="excavation-hatch" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(245, 158, 11, 0.15)" stroke-width="2" />
+              </pattern>
+              <!-- 소음 및 진동 센서 펄스 그라데이션 -->
+              <radialGradient id="glow-green" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.6"/>
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="glow-yellow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.6"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="glow-red" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.6"/>
+                <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- 1. 격자 배경 -->
+            <rect width="800" height="500" fill="url(#grid-pattern)" />
+
+            <!-- 2. 인근 주거지/도로 (현장 외부 배경) -->
+            <!-- 북측 주거구역 -->
+            <rect x="10" y="10" width="780" height="60" rx="6" fill="rgba(255, 255, 255, 0.02)" stroke="rgba(255, 255, 255, 0.05)" />
+            <text x="30" y="32" class="map-label-bg" font-size="12">북측 주거지역 (푸르지오 아파트 101동~103동)</text>
+            <!-- 도로 표시 (동측) -->
+            <rect x="710" y="80" width="80" height="410" fill="rgba(255, 255, 255, 0.015)" />
+            <line x1="710" y1="80" x2="710" y2="490" stroke="rgba(255, 255, 255, 0.08)" stroke-dasharray="4 4" />
+            <text x="750" y="270" class="map-label-bg vertical-text" font-size="12">동측 중앙도로 (태평로)</text>
+            <!-- 남측 도로 및 상가 -->
+            <text x="30" y="475" class="map-label-bg" font-size="12">남측 상업구역 및 오피스 지구</text>
+
+            <!-- 3. 공사 현장 펜스 (경계 구역 Boundary) -->
+            <polygon points="100,100 700,100 700,440 100,440" fill="rgba(6, 182, 212, 0.02)" stroke="rgba(6, 182, 212, 0.25)" stroke-width="2" stroke-dasharray="8 4" id="site-fence" />
+            <text x="115" y="120" fill="rgba(6, 182, 212, 0.6)" font-size="10" font-weight="700" letter-spacing="1">건설현장 펜스 경계</text>
+
+            <!-- 4. 공사 현장 내부 주요 레이아웃 (Core) -->
+            <!-- 중앙 굴착 구역 -->
+            <polygon points="200,160 550,160 580,320 220,350" fill="url(#excavation-hatch)" stroke="rgba(245, 158, 11, 0.25)" stroke-width="1.5" />
+            <text x="360" y="180" fill="rgba(245, 158, 11, 0.7)" font-size="11" font-weight="600">지하 터파기 및 흙막이 공사 구역</text>
+
+            <!-- 타워크레인 A 베이스 및 반경 -->
+            <circle cx="520" cy="340" r="100" fill="none" stroke="rgba(6, 182, 212, 0.08)" stroke-width="1" stroke-dasharray="3 3" />
+            <g transform="translate(520,340)">
+              <!-- 크레인 형상 -->
+              <circle r="4" fill="#00d2ff" />
+              <line x1="0" y1="0" x2="-80" y2="20" stroke="#00d2ff" stroke-width="1.5" opacity="0.6" />
+              <line x1="0" y1="0" x2="40" y2="-10" stroke="#00d2ff" stroke-width="1" opacity="0.6" />
+              <text x="10" y="15" fill="rgba(255, 255, 255, 0.4)" font-size="9">타워크레인 A</text>
+            </g>
+
+            <!-- 중장비 작업 스팟 (천공기/굴착기) -->
+            <!-- 천공기 작업 스팟 -->
+            <g transform="translate(480,220)" class="heavy-equipment" id="eq-drilling">
+              <rect x="-15" y="-15" width="30" height="30" rx="4" fill="rgba(239, 68, 68, 0.1)" stroke="rgba(239, 68, 68, 0.3)" stroke-width="1" />
+              <circle r="6" fill="#ef4444" opacity="0.8" />
+              <line x1="0" y1="-5" x2="0" y2="12" stroke="#fff" stroke-width="2" />
+              <text x="18" y="4" fill="rgba(255, 255, 255, 0.5)" font-size="9">천공기(D-02)</text>
+            </g>
+
+            <!-- 굴착기 작업 스팟 -->
+            <g transform="translate(250,280)" class="heavy-equipment" id="eq-excavator">
+              <rect x="-15" y="-15" width="30" height="30" rx="4" fill="rgba(245, 158, 11, 0.1)" stroke="rgba(245, 158, 11, 0.3)" stroke-width="1" />
+              <polygon points="-8,4 6,4 8,-6 -6,-6" fill="#f59e0b" opacity="0.8" />
+              <path d="M6,-2 L14,6 L20,-2" fill="none" stroke="#f59e0b" stroke-width="2" />
+              <text x="18" y="4" fill="rgba(255, 255, 255, 0.5)" font-size="9">굴착기(E-05)</text>
+            </g>
+
+            <!-- 현장 사무실 및 게이트 -->
+            <!-- 사무실 -->
+            <rect x="120" y="370" width="80" height="50" rx="4" fill="rgba(255, 255, 255, 0.03)" stroke="rgba(255, 255, 255, 0.1)" />
+            <text x="135" y="400" fill="rgba(255, 255, 255, 0.5)" font-size="10">현장사무실</text>
+            <!-- 주 출입구 Gate 1 -->
+            <g transform="translate(300,440)">
+              <rect x="-40" y="-8" width="80" height="16" fill="#1e293b" stroke="rgba(6, 182, 212, 0.4)" stroke-width="1" />
+              <text x="-25" y="4" fill="#00d2ff" font-size="9" font-weight="700">GATE 1 (주출입구)</text>
+            </g>
+
+            <!-- 5. 실시간 센서 노드 레이어 -->
+            <!-- (JS에서 이 아래에 동적으로 센서 아이콘과 애니메이션 파동을 생성/업데이트하거나, 혹은 SVG 내부 태그로 구성 후 JS 제어) -->
+            
+            <!-- 소음 센서 그룹 (NS) - 경계구역 위주 -->
+            <!-- NS-01 (북측 펜스 - 민원 최우선 관리) -->
+            <g id="node-NS-01" class="sensor-node cursor-pointer" transform="translate(350, 95)" data-sensor-id="NS-01">
+              <circle r="25" class="ripple-glow normal" />
+              <circle r="15" class="ripple-wave animate-ripple" />
+              <circle r="8" class="sensor-dot normal" />
+              <text y="-16" class="node-label">NS-01</text>
+            </g>
+
+            <!-- NS-02 (동측 펜스 - 태평로 도로인접) -->
+            <g id="node-NS-02" class="sensor-node cursor-pointer" transform="translate(690, 230)" data-sensor-id="NS-02">
+              <circle r="25" class="ripple-glow normal" />
+              <circle r="15" class="ripple-wave animate-ripple" />
+              <circle r="8" class="sensor-dot normal" />
+              <text y="-16" class="node-label">NS-02</text>
+            </g>
+
+            <!-- NS-03 (서측 펜스 - 버퍼구역) -->
+            <g id="node-NS-03" class="sensor-node cursor-pointer" transform="translate(110, 210)" data-sensor-id="NS-03">
+              <circle r="25" class="ripple-glow normal" />
+              <circle r="15" class="ripple-wave animate-ripple" />
+              <circle r="8" class="sensor-dot normal" />
+              <text y="-16" class="node-label">NS-03</text>
+            </g>
+
+            <!-- NS-04 (남측 펜스 - 사무실/하단 상가 인접) -->
+            <g id="node-NS-04" class="sensor-node cursor-pointer" transform="translate(420, 425)" data-sensor-id="NS-04">
+              <circle r="25" class="ripple-glow normal" />
+              <circle r="15" class="ripple-wave animate-ripple" />
+              <circle r="8" class="sensor-dot normal" />
+              <text y="-16" class="node-label">NS-04</text>
+            </g>
+
+            <!-- 진동 센서 그룹 (VS) - 중심부/장비구역 위주 -->
+            <!-- VS-01 (서측 터파기 - 굴착기 인접) -->
+            <g id="node-VS-01" class="sensor-node cursor-pointer" transform="translate(250, 280)" data-sensor-id="VS-01">
+              <circle r="30" class="ripple-glow normal" />
+              <circle r="20" class="ripple-wave animate-ripple" />
+              <circle r="8" class="sensor-dot normal" />
+              <text y="-16" class="node-label">VS-01</text>
+            </g>
+
+            <!-- VS-02 (동측 터파기 - 천공기 인접) -->
+            <g id="node-VS-02" class="sensor-node cursor-pointer" transform="translate(480, 220)" data-sensor-id="VS-02">
+              <circle r="30" class="ripple-glow normal" />
+              <circle r="20" class="ripple-wave animate-ripple" />
+              <circle r="8" class="sensor-dot normal" />
+              <text y="-16" class="node-label">VS-02</text>
+            </g>
+
+            <!-- VS-03 (타워크레인 베이스) -->
+            <g id="node-VS-03" class="sensor-node cursor-pointer" transform="translate(520, 340)" data-sensor-id="VS-03">
+              <circle r="30" class="ripple-glow normal" />
+              <circle r="20" class="ripple-wave animate-ripple" />
+              <circle r="8" class="sensor-dot normal" />
+              <text y="-16" class="node-label">VS-03</text>
+            </g>
+
+            <!-- VS-04 (GATE 1 주 진출입로) -->
+            <g id="node-VS-04" class="sensor-node cursor-pointer" transform="translate(320, 380)" data-sensor-id="VS-04">
+              <circle r="30" class="ripple-glow normal" />
+              <circle r="20" class="ripple-wave animate-ripple" />
+              <circle r="8" class="sensor-dot normal" />
+              <text y="-16" class="node-label">VS-04</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- RIGHT: 세부 통계 & 실시간 Trend Chart -->
+      <section class="body-right-panel panel-glass">
+        <div class="panel-header">
+          <div class="title-with-icon">
+            <i data-lucide="line-chart" class="text-cyan"></i>
+            <h2>실시간 트렌드 분석</h2>
+          </div>
+          <div class="sensor-mini-badge" id="selected-sensor-type-badge">NOISE</div>
+        </div>
+
+        <div class="trend-detail-container">
+          <!-- 선택된 센서 정보 요약 카드 -->
+          <div class="selected-sensor-summary-card">
+            <div class="card-left">
+              <h3 id="selected-sensor-id">NS-01</h3>
+              <p id="selected-sensor-name" class="text-muted">북측 펜스 (주거지역 경계)</p>
+            </div>
+            <div class="card-right">
+              <div class="large-val-wrap">
+                <span id="selected-sensor-val" class="large-val text-cyan">62.4</span>
+                <span id="selected-sensor-unit" class="large-unit">dB(A)</span>
+              </div>
+              <span id="selected-sensor-status" class="status-indicator normal">정상</span>
+            </div>
+          </div>
+
+          <!-- 통계 지표 박스 -->
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">세션 최대치</span>
+              <span class="stat-value text-red" id="selected-stat-max">64.8</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">세션 평균치</span>
+              <span class="stat-value text-green" id="selected-stat-avg">59.2</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">세션 최소치</span>
+              <span class="stat-value text-blue" id="selected-stat-min">52.1</span>
+            </div>
+          </div>
+
+          <!-- Chart.js 렌더링 컨테이너 -->
+          <div class="chart-canvas-wrapper">
+            <canvas id="realtimeTrendChart"></canvas>
+          </div>
+          
+          <div class="chart-info-footer">
+            <i data-lucide="info" class="info-icon"></i>
+            <span>상기 그래프는 최근 10회 측정값(20초)의 변화 추이입니다.</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM: 경보 로그 (Alert Log) -->
+    <footer class="dashboard-footer panel-glass">
+      <div class="panel-header">
+        <div class="title-with-icon">
+          <i data-lucide="terminal" class="text-red"></i>
+          <h2>센서 경보 실시간 로그 (Alert Log)</h2>
+        </div>
+        <div class="log-actions">
+          <button id="btn-clear-logs" class="log-btn">
+            <i data-lucide="trash-2"></i>
+            <span>로그 삭제</span>
+          </button>
+          <div class="log-count">총 <strong id="total-log-count">0</strong>건</div>
+        </div>
+      </div>
+
+      <div class="log-table-container scrollbar-styled">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th style="width: 15%">발생 시각</th>
+              <th style="width: 12%">센서 ID</th>
+              <th style="width: 18%">센서 위치</th>
+              <th style="width: 10%">구분</th>
+              <th style="width: 15%">측정 수치</th>
+              <th style="width: 10%">상태</th>
+              <th style="width: 20%">조치 사항</th>
+            </tr>
+          </thead>
+          <tbody id="log-table-body">
+            <!-- 실시간 경고 로그가 여기에 채워집니다. -->
+            <tr id="empty-log-row">
+              <td colspan="7" class="text-center text-muted">현재 발생한 실시간 경보 로그가 없습니다. (수치 초과 시 즉시 자동 기록됨)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 우측 상단 긴급 경고 팝업 컨테이너 -->
+  <div class="alert-popup-container" id="alert-popup-area">
+    <!-- JS에서 긴급 팝업 카드가 돔에 추가 및 페이드아웃 처리됩니다 -->
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
